@@ -1,9 +1,9 @@
 diff --git a/main/boards/zhengchen/cam/jarvis.h b/main/boards/zhengchen/cam/jarvis.h
 new file mode 100644
-index 0000000..2192f86
+index 0000000..de06e15
 --- /dev/null
 +++ b/main/boards/zhengchen/cam/jarvis.h
-@@ -0,0 +1,172 @@
+@@ -0,0 +1,176 @@
 +// Recursos do projeto Jarvis para a ZhengChen CAM: ajustes de fábrica,
 +// estilos de carinha, cor do LED e modos, tudo controlável por voz (MCP).
 +#pragma once
@@ -43,7 +43,7 @@ index 0000000..2192f86
 +public:
 +    template <typename... Args>
 +    explicit JarvisDisplay(Args... args) : SpiLcdDisplay(args...) {
-+        estilo_ = Settings("jarvis").GetString("estilo", "classico");
++        estilo_ = Settings("jarvis").GetString("estilo", "desenho");
 +    }
 +
 +    virtual bool SetEmotion(const char* emotion) override {
@@ -113,6 +113,10 @@ index 0000000..2192f86
 +};
 +
 +inline void JarvisFerramentas(JarvisDisplay* display, JarvisLed* led) {
++    // Começa sem interrupção por voz: com ela, o eco da própria fala corta a resposta.
++    // "Jarvis", o botão BOOT ou o comando de voz continuam permitindo interromper.
++    Application::GetInstance().SetAecMode(kAecOff);
++
 +    auto& mcp = McpServer::GetInstance();
 +
 +    mcp.AddTool("self.screen.set_face_style",
