@@ -30,6 +30,7 @@ Fotos da placa: material do fabricante (ZhengChen).
 | Avisos da tela em português | ✅ Conferido pelo log de inicialização |
 | Ativação por "Jarvis" | ✅ Testado por voz |
 | Emojis animados e tema escuro | ⚠️ Gravados; falta conferir na tela |
+| Estilos de carinha, LED e modos por voz | ⚠️ Gravados; comandos não testados |
 | Modos de idioma (inglês e espanhol) | ⚠️ Configurados; não testados |
 | Câmera, clima e música | ⚠️ Não testados |
 | Ferramentas MCP (`mcp/`) com o agente atual | ⚠️ Não testadas; precisam do novo `MCP_ENDPOINT` |
@@ -40,6 +41,7 @@ Fotos da placa: material do fabricante (ZhengChen).
 
 - [Instalação passo a passo](docs/instalacao.md)
 - [Ativação por voz e idiomas](docs/ativacao-por-voz.md)
+- [Carinhas, LED e modos](docs/carinhas-e-modos.md)
 - [Falha ao conectar no Wi-Fi](docs/wifi.md)
 - [Personalidade do agente](docs/personalidade.md)
 
@@ -53,7 +55,8 @@ Arte do fabricante (um quadro de cada). Os GIFs **não estão no repositório**;
 
 | Pasta | Conteúdo |
 |---|---|
-| `tools/` | Ajuste de potência Wi-Fi e tema, e montagem do pacote de emojis |
+| `tools/` | Desenho das carinhas, ajuste de potência Wi-Fi e tema, e pacote de emojis |
+| `firmware/` | Mudanças sobre o xiaozhi-esp32 v2.6.0 |
 | `mcp/` | Ferramentas MCP, API local e painel web |
 | `docs/` | Documentação |
 

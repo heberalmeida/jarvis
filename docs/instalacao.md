@@ -27,6 +27,7 @@ Instale o [ESP-IDF 6.1](https://github.com/espressif/esp-idf) e rode, na pasta d
 ```powershell
 git clone --branch v2.6.0 https://github.com/78/xiaozhi-esp32.git
 cd xiaozhi-esp32
+git apply CAMINHO/jarvis/firmware/jarvis-v2.6.0.patch
 python scripts/build.py zhengchen/cam --name zhengchen-cam --language pt-BR --wake-word wn9_jarvis_tts
 ```
 
@@ -49,16 +50,19 @@ python -m esptool --port COM3 --baud 921600 write-flash 0x0 bootloader/bootloade
 Entre em [xiaozhi.me](https://xiaozhi.me), clique em **Add Device** e digite o código de 6 dígitos da tela.
 Depois, na lista de aparelhos, **desligue a chave OTA**: uma atualização automática substituiria a sua compilação.
 
-## 7. Emojis animados e tema escuro (opcional)
+## 7. Carinhas
 
 Na pasta deste repositório:
 
 ```powershell
-python tools/emojis.py --xiaozhi CAMINHO/xiaozhi-esp32 --gifs CAMINHO/dos/gifs
-python -m esptool --port COM3 read-flash 0x9000 0x4000 nvs.bin
-python tools/nvs_ajustes.py nvs.bin nvs-novo.bin --tema dark
-python -m esptool --port COM3 write-flash 0x800000 assets-emojis.bin 0x9000 nvs-novo.bin
+python tools/carinhas.py --saida carinhas
+python tools/emojis.py --xiaozhi CAMINHO/xiaozhi-esp32 --carinhas carinhas
+python -m esptool --port COM3 write-flash 0x800000 assets-emojis.bin
 ```
+
+Para trocar também o estilo clássico por GIFs seus, acrescente `--gifs CAMINHO/dos/gifs` ao segundo comando.
+
+Com o patch, o tema escuro e a potência do Wi-Fi já vêm de fábrica. Sem o patch, ajuste com `tools/nvs_ajustes.py`.
 
 ## 8. Ferramentas MCP (opcional)
 
