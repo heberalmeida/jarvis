@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "xiaozhi-test-tools": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["xiaozhi_tools.py"]
+    }
+  }
+}
