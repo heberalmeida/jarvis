@@ -19,7 +19,7 @@ Fotos da placa: material do fabricante (ZhengChen).
 | Compilador | ESP-IDF 6.1 |
 | Servidor | Nuvem oficial [xiaozhi.me](https://xiaozhi.me), versão Open Source (uso não comercial) |
 | Modelo de IA | DeepSeek V4 |
-| Voz | Português, masculina |
+| Voz | Português, masculina; expressões de Campo Grande (MS) com moderação |
 
 ## Situação em 23/12/2026
 
