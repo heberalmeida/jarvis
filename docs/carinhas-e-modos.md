@@ -2,11 +2,11 @@
 
 Recursos próprios deste projeto, incluídos pelo patch [`firmware/jarvis-v2.6.0.patch`](../firmware/jarvis-v2.6.0.patch). São comandos de voz: diga "Jarvis" e peça com as suas palavras.
 
-> ✅ A troca entre desenho, robô e gato foi conferida no aparelho pelo log. LED, modos e o estilo clássico **ainda não foram testados**.
+> ✅ A troca entre desenho, robô e gato foi conferida no aparelho pelo log. Os demais estilos foram gravados, e LED e modos **ainda não foram testados**.
 
 ## Estilos de carinha
 
-![Estilos robô, desenho e gato](imagens/carinhas.png)
+![Os nove estilos: robô, desenho, gato, mordomo, tv, holo, alien, pirata e astronauta](imagens/carinhas.png)
 
 Desenhos originais deste projeto, gerados por [`tools/carinhas.py`](../tools/carinhas.py): 21 emoções animadas por estilo.
 
@@ -15,9 +15,15 @@ Desenhos originais deste projeto, gerados por [`tools/carinhas.py`](../tools/car
 | "usa a carinha de robô" | Robô neon |
 | "usa a carinha de desenho" | Desenho engraçado |
 | "vira um gato" | Gato |
+| "usa a carinha de mordomo" | Robô mordomo, com monóculo e bigode |
+| "usa a carinha de tv" | Robô de televisão antiga |
+| "modo holograma" | Holograma com anéis girando |
+| "vira um alienígena" | Alienígena |
+| "vira um pirata" | Pirata |
+| "vira um astronauta" | Astronauta |
 | "volta pra carinha clássica" | Original |
 
-O padrão de fábrica é o desenho. A escolha continua valendo depois de desligar.
+O padrão de fábrica é o mordomo. Com o estilo clássico, os dez ocupam quase toda a área de 8 MB reservada: para criar um novo, tire outro. A escolha continua valendo depois de desligar.
 
 ## LED
 
