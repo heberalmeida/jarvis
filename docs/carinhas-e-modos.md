@@ -6,7 +6,7 @@ Recursos próprios deste projeto, incluídos pelo patch [`firmware/jarvis-v2.6.0
 
 ## Estilos de carinha
 
-![Os nove estilos: robô, desenho, gato, mordomo, tv, holo, alien, pirata e astronauta](imagens/carinhas.png)
+![Os nove estilos: robô, desenho, gato, mordomo, tv, holo, alien, pirata e astronauta](imagens/carinhas-todas.png)
 
 Desenhos originais deste projeto, gerados por [`tools/carinhas.py`](../tools/carinhas.py): 21 emoções animadas por estilo.
 
