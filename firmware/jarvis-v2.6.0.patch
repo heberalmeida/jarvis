@@ -1,0 +1,244 @@
+diff --git a/main/boards/zhengchen/cam/jarvis.h b/main/boards/zhengchen/cam/jarvis.h
+new file mode 100644
+index 0000000..2192f86
+--- /dev/null
++++ b/main/boards/zhengchen/cam/jarvis.h
+@@ -0,0 +1,172 @@
++// Recursos do projeto Jarvis para a ZhengChen CAM: ajustes de fábrica,
++// estilos de carinha, cor do LED e modos, tudo controlável por voz (MCP).
++#pragma once
++
++#include <nvs.h>
++#include <cstdio>
++#include <cstdlib>
++#include <string>
++
++#include "application.h"
++#include "board.h"
++#include "display/lcd_display.h"
++#include "display/lvgl_display/lvgl_theme.h"
++#include "led/single_led.h"
++#include "mcp_server.h"
++#include "settings.h"
++
++// Grava os padrões só quando ainda não existem, para respeitar ajustes do usuário.
++inline void JarvisAjustesDeFabrica() {
++    // Sem isto, esta placa falha ao autenticar no Wi-Fi (34 = 8,5 dBm).
++    nvs_handle_t nvs;
++    if (nvs_open("wifi", NVS_READWRITE, &nvs) == ESP_OK) {
++        int8_t potencia;
++        if (nvs_get_i8(nvs, "max_tx_power", &potencia) != ESP_OK) {
++            nvs_set_i8(nvs, "max_tx_power", 34);
++            nvs_commit(nvs);
++        }
++        nvs_close(nvs);
++    }
++    Settings tela("display", true);
++    if (tela.GetString("theme").empty()) {
++        tela.SetString("theme", "dark");
++    }
++}
++
++class JarvisDisplay : public SpiLcdDisplay {
++public:
++    template <typename... Args>
++    explicit JarvisDisplay(Args... args) : SpiLcdDisplay(args...) {
++        estilo_ = Settings("jarvis").GetString("estilo", "classico");
++    }
++
++    virtual bool SetEmotion(const char* emotion) override {
++        ultima_ = emotion;
++        if (estilo_ != "classico") {
++            std::string nome = estilo_ + "_" + emotion;
++            auto theme = static_cast<LvglTheme*>(current_theme_);
++            auto colecao = theme != nullptr ? theme->emoji_collection() : nullptr;
++            if (colecao != nullptr && colecao->GetEmojiImage(nome.c_str()) != nullptr) {
++                return SpiLcdDisplay::SetEmotion(nome.c_str());
++            }
++        }
++        return SpiLcdDisplay::SetEmotion(emotion);
++    }
++
++    bool DefinirEstilo(const std::string& estilo) {
++        if (estilo != "classico" && estilo != "robo" && estilo != "desenho" && estilo != "gato") {
++            return false;
++        }
++        estilo_ = estilo;
++        Settings("jarvis", true).SetString("estilo", estilo);
++        std::string atual = ultima_;
++        SetEmotion(atual.c_str());
++        return true;
++    }
++
++    void Refazer(const char* emocao) { SetEmotion(emocao); }
++
++private:
++    std::string estilo_;
++    std::string ultima_ = "neutral";
++};
++
++// Igual ao LED original, mas em repouso mostra a cor escolhida pelo usuário.
++class JarvisLed : public SingleLed {
++public:
++    using SingleLed::SingleLed;
++
++    void Definir(uint8_t r, uint8_t g, uint8_t b) {
++        cor_r_ = r;
++        cor_g_ = g;
++        cor_b_ = b;
++        if (Application::GetInstance().GetDeviceState() == kDeviceStateIdle) {
++            Repouso();
++        }
++    }
++
++    void OnStateChanged() override {
++        if (Application::GetInstance().GetDeviceState() == kDeviceStateIdle) {
++            Repouso();
++        } else {
++            SingleLed::OnStateChanged();
++        }
++    }
++
++private:
++    uint8_t cor_r_ = 0, cor_g_ = 0, cor_b_ = 0;
++
++    void Repouso() {
++        if (cor_r_ || cor_g_ || cor_b_) {
++            SetColor(cor_r_, cor_g_, cor_b_);
++            TurnOn();
++        } else {
++            TurnOff();
++        }
++    }
++};
++
++inline void JarvisFerramentas(JarvisDisplay* display, JarvisLed* led) {
++    auto& mcp = McpServer::GetInstance();
++
++    mcp.AddTool("self.screen.set_face_style",
++        "Troca o estilo das carinhas na tela. Use quando o usuário pedir outra carinha, outro "
++        "rosto ou outro estilo. `style`: \"classico\" (original), \"robo\" (robô neon), "
++        "\"desenho\" (desenho engraçado amarelo) ou \"gato\".",
++        PropertyList({Property("style", kPropertyTypeString)}),
++        [display](const PropertyList& p) -> ReturnValue {
++            return display->DefinirEstilo(p["style"].value<std::string>());
++        });
++
++    mcp.AddTool("self.led.set_color",
++        "Acende o LED colorido do aparelho em repouso, de 0 a 255 por cor. "
++        "Para apagar, envie 0, 0, 0.",
++        PropertyList({Property("red", kPropertyTypeInteger, 0, 255),
++                      Property("green", kPropertyTypeInteger, 0, 255),
++                      Property("blue", kPropertyTypeInteger, 0, 255)}),
++        [led](const PropertyList& p) -> ReturnValue {
++            // Limita o brilho: o LED em potência total ofusca.
++            led->Definir(p["red"].value<int>() / 8, p["green"].value<int>() / 8,
++                         p["blue"].value<int>() / 8);
++            return true;
++        });
++
++    mcp.AddTool("self.device.set_mode",
++        "Ativa um modo do aparelho. `mode`: \"foco\" (tela e volume baixos, para concentrar), "
++        "\"boa_noite\" (tela quase apagada, volume baixo, LED apagado) ou \"normal\" (volta ao "
++        "que era antes).",
++        PropertyList({Property("mode", kPropertyTypeString)}),
++        [display, led](const PropertyList& p) -> ReturnValue {
++            static int volume_antes = -1;
++            static int brilho_antes = -1;
++            auto modo = p["mode"].value<std::string>();
++            auto& board = Board::GetInstance();
++            auto codec = board.GetAudioCodec();
++            auto luz = board.GetBacklight();
++            if (modo == "normal") {
++                codec->SetOutputVolume(volume_antes >= 0 ? volume_antes : 70);
++                luz->SetBrightness(brilho_antes >= 0 ? brilho_antes : 75);
++                volume_antes = brilho_antes = -1;
++                display->Refazer("neutral");
++                return true;
++            }
++            if (modo != "foco" && modo != "boa_noite") {
++                return false;
++            }
++            if (volume_antes < 0) {
++                volume_antes = codec->output_volume();
++                brilho_antes = luz->brightness();
++            }
++            if (modo == "foco") {
++                codec->SetOutputVolume(40);
++                luz->SetBrightness(30);
++                display->Refazer("confident");
++            } else {
++                codec->SetOutputVolume(30);
++                luz->SetBrightness(5);
++                led->Definir(0, 0, 0);
++                display->Refazer("sleepy");
++            }
++            return true;
++        });
++}
+diff --git a/main/boards/zhengchen/cam/zhengchen_cam_board.cc b/main/boards/zhengchen/cam/zhengchen_cam_board.cc
+index 8cc28ec..72939ff 100644
+--- a/main/boards/zhengchen/cam/zhengchen_cam_board.cc
++++ b/main/boards/zhengchen/cam/zhengchen_cam_board.cc
+@@ -18,6 +18,7 @@
+ #include <esp_lvgl_port.h>
+ #include <lvgl.h>
+ #include "settings.h"
++#include "jarvis.h"
+ 
+ #define FIRST_BOOT_NS "boot_config"  
+ #define FIRST_BOOT_KEY "is_first"    
+@@ -224,14 +225,14 @@ private:
+             // 横屏模式
+             esp_lcd_panel_swap_xy(panel, DISPLAY_SWAP_XY);
+             esp_lcd_panel_mirror(panel, DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y);
+-            display_ = new SpiLcdDisplay(panel_io, panel,
++            display_ = new JarvisDisplay(panel_io, panel,
+                                         DISPLAY_WIDTH, DISPLAY_HEIGHT, DISPLAY_OFFSET_X, DISPLAY_OFFSET_Y, DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y, DISPLAY_SWAP_XY);
+ 
+         } else {
+             // 竖屏模式
+             esp_lcd_panel_swap_xy(panel, DISPLAY_SWAP_XY_1);
+             esp_lcd_panel_mirror(panel, DISPLAY_MIRROR_X_1, DISPLAY_MIRROR_Y_1);
+-            display_ = new SpiLcdDisplay(panel_io, panel,
++            display_ = new JarvisDisplay(panel_io, panel,
+                                         DISPLAY_WIDTH_1, DISPLAY_HEIGHT_1, DISPLAY_OFFSET_X, DISPLAY_OFFSET_Y, DISPLAY_MIRROR_X_1, DISPLAY_MIRROR_Y_1, DISPLAY_SWAP_XY_1);
+         }
+         
+@@ -279,12 +280,14 @@ public:
+     boot_button_(BOOT_BUTTON_GPIO),
+     volume_up_button_(VOLUME_UP_BUTTON_GPIO),
+     volume_down_button_(VOLUME_DOWN_BUTTON_GPIO) {
++        JarvisAjustesDeFabrica();
+         InitializeI2c();
+         InitializeSpi();
+         InitializeSt7789Display();
+         InitializeButtons();
+         InitializeCamera();
+ 		InitializeController();
++        JarvisFerramentas(static_cast<JarvisDisplay*>(display_), static_cast<JarvisLed*>(GetLed()));
+         GetBacklight()->RestoreBrightness();
+     }
+ 
+@@ -300,7 +303,7 @@ public:
+     }
+ 
+     virtual Led* GetLed() override {
+-        static SingleLed led(BUILTIN_LED_GPIO);
++        static JarvisLed led(BUILTIN_LED_GPIO);
+         return &led;
+     }
+ 
+diff --git a/main/led/single_led.h b/main/led/single_led.h
+index db1b07a..e202686 100644
+--- a/main/led/single_led.h
++++ b/main/led/single_led.h
+@@ -17,7 +17,7 @@ public:
+ 
+     void OnStateChanged() override;
+ 
+-private:
++protected:
+     std::mutex mutex_;
+     TaskHandle_t blink_task_ = nullptr;
+     led_strip_handle_t led_strip_ = nullptr;
