@@ -2,7 +2,7 @@
 
 Recursos próprios deste projeto, incluídos pelo patch [`firmware/jarvis-v2.6.0.patch`](../firmware/jarvis-v2.6.0.patch). São comandos de voz: diga "Jarvis" e peça com as suas palavras.
 
-> ⚠️ Gravado no aparelho e a inicialização foi conferida pelo log. Os comandos de voz abaixo **ainda não foram testados**.
+> ✅ A troca entre desenho, robô e gato foi conferida no aparelho pelo log. LED, modos e o estilo clássico **ainda não foram testados**.
 
 ## Estilos de carinha
 
@@ -17,7 +17,7 @@ Desenhos originais deste projeto, gerados por [`tools/carinhas.py`](../tools/car
 | "vira um gato" | Gato |
 | "volta pra carinha clássica" | Original |
 
-A escolha continua valendo depois de desligar.
+O padrão de fábrica é o desenho. A escolha continua valendo depois de desligar.
 
 ## LED
 
@@ -42,6 +42,8 @@ O patch também grava, só se ainda não houver valor salvo:
 
 - potência do Wi-Fi em 8,5 dBm, que evita a [falha de conexão](wifi.md) mesmo depois de um reset;
 - tema escuro.
+
+Também começa com a **interrupção por voz desligada** (veja [Ativação por voz](ativacao-por-voz.md#a-fala-era-cortada-sozinha)).
 
 ## E "Oi Jarvis"?
 

@@ -30,7 +30,7 @@ Fotos da placa: material do fabricante (ZhengChen).
 | Avisos da tela em português | ✅ Conferido pelo log de inicialização |
 | Ativação por "Jarvis" | ✅ Testado por voz |
 | Emojis animados e tema escuro | ⚠️ Gravados; falta conferir na tela |
-| Estilos de carinha, LED e modos por voz | ⚠️ Gravados; comandos não testados |
+| Estilos de carinha, LED e modos por voz | ✅ Carinhas trocam por voz; ⚠️ LED e modos não testados |
 | Modos de idioma (inglês e espanhol) | ⚠️ Configurados; não testados |
 | Câmera, clima e música | ⚠️ Não testados |
 | Ferramentas MCP (`mcp/`) com o agente atual | ⚠️ Não testadas; precisam do novo `MCP_ENDPOINT` |
