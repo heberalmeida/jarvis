@@ -1,0 +1,14 @@
+# segredos e dados pessoais
+.env
+.env.*
+!.env.example
+data/
+backup/
+*.bin
+
+# dependencias e gerados
+.venv/
+__pycache__/
+node_modules/
+dist/
+*.log
