@@ -1,9 +1,9 @@
 diff --git a/main/boards/zhengchen/cam/jarvis.h b/main/boards/zhengchen/cam/jarvis.h
 new file mode 100644
-index 0000000..de06e15
+index 0000000..712cfa8
 --- /dev/null
 +++ b/main/boards/zhengchen/cam/jarvis.h
-@@ -0,0 +1,176 @@
+@@ -0,0 +1,180 @@
 +// Recursos do projeto Jarvis para a ZhengChen CAM: ajustes de fábrica,
 +// estilos de carinha, cor do LED e modos, tudo controlável por voz (MCP).
 +#pragma once
@@ -43,7 +43,7 @@ index 0000000..de06e15
 +public:
 +    template <typename... Args>
 +    explicit JarvisDisplay(Args... args) : SpiLcdDisplay(args...) {
-+        estilo_ = Settings("jarvis").GetString("estilo", "desenho");
++        estilo_ = Settings("jarvis").GetString("estilo", "mordomo");
 +    }
 +
 +    virtual bool SetEmotion(const char* emotion) override {
@@ -60,7 +60,9 @@ index 0000000..de06e15
 +    }
 +
 +    bool DefinirEstilo(const std::string& estilo) {
-+        if (estilo != "classico" && estilo != "robo" && estilo != "desenho" && estilo != "gato") {
++        if (estilo != "classico" && estilo != "robo" && estilo != "desenho" && estilo != "gato" &&
++            estilo != "mordomo" && estilo != "tv" && estilo != "holo" && estilo != "alien" &&
++            estilo != "pirata" && estilo != "astronauta") {
 +            return false;
 +        }
 +        estilo_ = estilo;
@@ -122,7 +124,9 @@ index 0000000..de06e15
 +    mcp.AddTool("self.screen.set_face_style",
 +        "Troca o estilo das carinhas na tela. Use quando o usuário pedir outra carinha, outro "
 +        "rosto ou outro estilo. `style`: \"classico\" (original), \"robo\" (robô neon), "
-+        "\"desenho\" (desenho engraçado amarelo) ou \"gato\".",
++        "\"desenho\" (desenho engraçado amarelo), \"gato\", \"mordomo\" (robô de monóculo e "
++        "bigode), \"tv\" (televisão antiga), \"holo\" (holograma), \"alien\" (alienígena), "
++        "\"pirata\" ou \"astronauta\".",
 +        PropertyList({Property("style", kPropertyTypeString)}),
 +        [display](const PropertyList& p) -> ReturnValue {
 +            return display->DefinirEstilo(p["style"].value<std::string>());
