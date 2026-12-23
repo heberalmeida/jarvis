@@ -3,7 +3,7 @@
 
     python tools/carinhas.py --saida carinhas --previa previa.png
 
-Gera <estilo>_<emocao>.gif para os estilos robo, desenho e gato.
+Gera <estilo>_<emocao>.gif para os estilos robo, desenho, gato, mordomo, tv, holo, alien, pirata e astronauta.
 """
 import argparse
 import math
@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 LADO, ESCALA, QUADROS = 180, 3, 8
 EMOCOES = ("neutral happy laughing funny sad angry crying loving embarrassed surprised shocked "
            "thinking winking cool relaxed delicious kissy confident sleepy silly confused").split()
-ESTILOS = ("robo", "desenho", "gato")
+ESTILOS = ("robo", "desenho", "gato", "mordomo", "tv", "holo", "alien", "pirata", "astronauta")
 
 # emocao -> (olho esquerdo, olho direito, boca, enfeite)
 CARAS = {
@@ -87,6 +87,17 @@ def paleta(estilo, emocao):
                "sad": (80, 150, 255), "crying": (80, 150, 255), "happy": (80, 255, 160),
                "laughing": (80, 255, 160), "sleepy": (130, 120, 220)}.get(emocao, (0, 230, 255))
         return {"traco": cor, "fundo_olho": cor, "pupila": (0, 0, 0)}
+    if estilo == "mordomo":
+        return {"traco": (30, 40, 60), "fundo_olho": (255, 255, 255), "pupila": (0, 120, 200)}
+    if estilo in ("tv", "holo"):
+        normal = (120, 255, 140) if estilo == "tv" else (90, 220, 255)
+        cor = {"angry": (255, 90, 70), "loving": (255, 110, 190), "kissy": (255, 110, 190),
+               "sad": (110, 160, 255), "crying": (110, 160, 255)}.get(emocao, normal)
+        return {"traco": cor, "fundo_olho": cor, "pupila": (10, 30, 30)}
+    if estilo == "alien":
+        return {"traco": (20, 60, 30), "fundo_olho": (20, 20, 35), "pupila": (90, 255, 220)}
+    if estilo in ("pirata", "astronauta"):
+        return {"traco": (60, 30, 20), "fundo_olho": (255, 255, 255), "pupila": (30, 20, 15)}
     if estilo == "desenho":
         return {"traco": (70, 35, 10), "fundo_olho": (255, 255, 255), "pupila": (40, 20, 10)}
     return {"traco": (60, 40, 40), "fundo_olho": (250, 250, 210), "pupila": (20, 20, 20)}
@@ -98,6 +109,63 @@ def base(t, estilo, emocao, k):
                  "crying": (255, 215, 70), "sleepy": (240, 200, 80)}.get(emocao, (255, 210, 50))
         t.elipse(90, 92, 82, 82, rosto, borda=(150, 100, 0), esp=3)
         t.linha([(86, 14), (80 + 8 * k, 2)], (90, 50, 10), 4)
+    elif estilo == "mordomo":
+        metal = {"angry": (225, 150, 140), "embarrassed": (235, 180, 185), "shocked": (170, 200, 240),
+                 "sad": (160, 175, 200), "crying": (160, 175, 200)}.get(emocao, (190, 205, 220))
+        t.linha([(90, 22), (90, 6)], (130, 145, 165), 4)
+        t.elipse(90, 7, 6, 6, (255, 80, 80) if k > 0.5 else (120, 40, 40))
+        t.caixa(14, 92, 8, 20, 5, (130, 145, 165))
+        t.caixa(166, 92, 8, 20, 5, (130, 145, 165))
+        t.caixa(90, 90, 70, 70, 34, metal)
+    elif estilo == "tv":
+        inclina = 8 * k
+        t.linha([(72, 34), (46 - inclina, 6)], (170, 170, 180), 4)
+        t.linha([(108, 34), (134 + inclina, 6)], (170, 170, 180), 4)
+        t.elipse(46 - inclina, 6, 5, 5, (255, 200, 60))
+        t.elipse(134 + inclina, 6, 5, 5, (255, 200, 60))
+        t.caixa(90, 104, 84, 72, 22, (200, 110, 50))
+        t.caixa(90, 98, 72, 56, 18, (12, 40, 34))
+        for y in range(48, 150, 9):
+            t.linha([(28, y), (152, y)], (18, 52, 44), 1)
+        t.elipse(62, 165, 6, 6, (90, 50, 25))
+        t.elipse(118, 165, 6, 6, (90, 50, 25))
+    elif estilo == "holo":
+        cor = paleta(estilo, emocao)["traco"]
+        fraca = tuple(v // 3 for v in cor)
+        giro = int(360 * k / 4)
+        t.arco(90, 90, 87, 87, 0, 360, fraca, 1)
+        for ini in (0, 120, 240):
+            t.arco(90, 90, 87, 87, ini + giro, ini + giro + 50, cor, 4)
+            t.arco(90, 90, 79, 79, ini - giro + 60, ini - giro + 85, fraca, 3)
+    elif estilo == "alien":
+        pele = {"angry": (230, 120, 90), "sad": (130, 190, 180), "crying": (130, 190, 180),
+                "embarrassed": (210, 190, 120)}.get(emocao, (130, 225, 110))
+        for lado in (-1, 1):
+            ponta = 90 + lado * (48 + 8 * k)
+            t.linha([(90 + lado * 30, 34), (ponta, 10)], pele, 5)
+            t.elipse(ponta, 10, 8, 8, (255, 120, 220) if k > 0.5 else (180, 90, 255))
+        t.elipse(90, 86, 82, 66, pele)
+        t.elipse(90, 128, 48, 44, pele)
+    elif estilo == "pirata":
+        pele = {"angry": (235, 130, 90), "shocked": (200, 210, 235)}.get(emocao, (240, 190, 140))
+        t.elipse(90, 102, 68, 70, pele)
+        t.poligono([(14, 56), (40, 14), (90, 2), (140, 14), (166, 56), (90, 44)], (30, 30, 40))
+        t.linha([(16, 55), (90, 43), (164, 55)], (230, 185, 60), 5)
+        t.elipse(90, 24, 9, 8, (240, 240, 230))
+        t.linha([(76, 34), (104, 16)], (240, 240, 230), 3)
+        t.linha([(76, 16), (104, 34)], (240, 240, 230), 3)
+        t.arco(22, 126 + 3 * k, 9, 11, 0, 360, (230, 185, 60), 4)
+    elif estilo == "astronauta":
+        for i in range(9):
+            x, y = (23 * i + 7) % 180, (67 * i + 11) % 180
+            r = 1 + 2 * ((i % 3) / 2) * k
+            t.elipse(x, y, r, r, (255, 255, 255))
+        t.caixa(90, 170, 60, 14, 8, (220, 225, 235))
+        t.elipse(90, 90, 82, 80, (230, 235, 245))
+        t.caixa(10, 92, 7, 18, 4, (255, 120, 50))
+        t.caixa(170, 92, 7, 18, 4, (255, 120, 50))
+        t.caixa(90, 94, 66, 62, 44, (40, 70, 130))
+        t.elipse(90, 100, 54, 54, (240, 190, 140))
     elif estilo == "gato":
         pelo = {"angry": (210, 90, 50), "sad": (150, 150, 170), "crying": (150, 150, 170)}.get(emocao, (245, 160, 70))
         ponta = 6 * k
@@ -115,7 +183,7 @@ def base(t, estilo, emocao, k):
 
 def olho(t, estilo, tipo, x, y, p, pisca, olhar):
     traco, branco, pupila = p["traco"], p["fundo_olho"], p["pupila"]
-    robo = estilo == "robo"
+    robo = estilo in ("robo", "tv", "holo")
     if tipo in ("aberto", "grande", "cima", "meio") and pisca:
         tipo = "fechado"
     if tipo in ("aberto", "grande", "cima", "meio"):
@@ -123,7 +191,7 @@ def olho(t, estilo, tipo, x, y, p, pisca, olhar):
         if robo:
             t.caixa(x + olhar, y, rx, ry - (8 if tipo == "meio" else 0), 10, branco)
             if tipo == "cima":
-                t.caixa(x + olhar, y + 12, rx + 2, 9, 2, (0, 0, 0))
+                t.caixa(x + olhar, y + 12, rx + 2, 9, 2, (12, 40, 34) if estilo == "tv" else (0, 0, 0))
         else:
             t.elipse(x, y, rx, ry, branco, borda=traco, esp=2)
             py = y - 9 if tipo == "cima" else y + 3
@@ -151,9 +219,9 @@ def olho(t, estilo, tipo, x, y, p, pisca, olhar):
 
 def boca(t, estilo, tipo, p, k):
     traco = p["traco"]
-    y = 138 if estilo == "gato" else 130
+    y = {"gato": 138, "mordomo": 143, "tv": 122, "holo": 128, "alien": 128, "pirata": 126, "astronauta": 126}.get(estilo, 130)
     escuro, lingua = (90, 20, 30), (255, 100, 130)
-    if estilo == "robo":
+    if estilo in ("robo", "tv", "holo"):
         escuro = (0, 60, 70)
     if tipo == "reta":
         t.linha([(72, y), (108, y)], traco)
@@ -180,6 +248,19 @@ def boca(t, estilo, tipo, p, k):
     elif tipo == "beijo":
         t.arco(92, y - 6, 9, 7, -90, 90, traco, 5)
         t.arco(92, y + 8, 9, 7, -90, 90, traco, 5)
+
+
+def acessorios(t, k):
+    """Monoculo, bigode e gravata do mordomo."""
+    ouro, preto = (235, 190, 60), (50, 35, 30)
+    t.arco(126, 76, 25, 27, 0, 360, ouro, 4)
+    t.linha([(148, 88), (158, 122), (150, 160)], ouro, 2)
+    sobe = 5 * k
+    for lado in (-1, 1):
+        t.elipse(90 + lado * 17, 116, 18, 8, preto)
+        t.linha([(90 + lado * 30, 118), (90 + lado * 44, 114 - sobe), (90 + lado * 46, 106 - sobe)], preto, 5)
+        t.poligono([(90, 170), (90 + lado * 30, 158), (90 + lado * 30, 180)], (200, 30, 50))
+    t.elipse(90, 170, 7, 7, (150, 15, 35))
 
 
 def letra_z(t, x, y, s, cor):
@@ -239,8 +320,17 @@ def quadro(estilo, emocao, i):
     olhar = 5 * math.sin(2 * math.pi * fase)
     y = 82 if estilo == "gato" else 76
     olho(t, estilo, esq, 54, y, p, pisca, olhar)
-    olho(t, estilo, dirt, 126, y, p, pisca, olhar)
+    if estilo == "pirata":
+        t.linha([(24, 58), (156, 96)], (20, 20, 20), 4)
+        t.elipse(126, y + 2, 21, 19, (20, 20, 20))
+    else:
+        olho(t, estilo, dirt, 126, y, p, pisca, olhar)
     boca(t, estilo, tipo_boca, p, k)
+    if estilo == "mordomo":
+        acessorios(t, k)
+    if estilo == "pirata":
+        barba = (90, 50, 25)
+        t.poligono([(40, 146), (64, 156), (90, 152), (116, 156), (140, 146), (118, 176 + 3 * k), (90, 179), (62, 176 + 3 * k)], barba)
     if extra:
         enfeite(t, extra, p, k, fase)
     return t.final()
@@ -265,11 +355,12 @@ def main():
     print(f"{len(ESTILOS) * len(EMOCOES)} animacoes, {total} bytes")
     if args.previa:
         nomes = ["happy", "laughing", "angry", "crying", "loving", "shocked", "cool", "silly", "sleepy", "confused"]
-        folha = Image.new("RGB", (len(nomes) * 180, 3 * 180), "white")
+        linhas = len(ESTILOS)
+        folha = Image.new("RGB", (len(nomes) * 180, linhas * 180), "white")
         for j, estilo in enumerate(ESTILOS):
             for i, emocao in enumerate(nomes):
                 folha.paste(quadro(estilo, emocao, 2), (i * 180, j * 180))
-        folha.resize((len(nomes) * 120, 360), Image.LANCZOS).save(args.previa)
+        folha.resize((len(nomes) * 120, linhas * 120), Image.LANCZOS).save(args.previa)
 
 
 if __name__ == "__main__":
