@@ -4,7 +4,7 @@ Diga **"Jarvis"** para acordar o aparelho, sem apertar botão. Ao ligar, a tela 
 
 - A pronúncia do modelo é a do inglês: **djár-vis**.
 - "Oi Jarvis" tende a funcionar porque contém "Jarvis", mas o modelo não foi treinado com "oi".
-- Ainda não testado por voz neste aparelho.
+- Testado neste aparelho: acorda ao ouvir "Jarvis".
 
 ## Botões
 

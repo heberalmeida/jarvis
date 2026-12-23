@@ -28,7 +28,7 @@ Fotos da placa: material do fabricante (ZhengChen).
 | Conectar no Wi-Fi e na nuvem | ✅ Funciona (com [potência reduzida](docs/wifi.md)) |
 | Conversa por voz | ✅ Funciona (conferido pelo log, antes da troca para "Jarvis") |
 | Avisos da tela em português | ✅ Conferido pelo log de inicialização |
-| Ativação por "Jarvis" | ⚠️ Modelo carregado; falta testar por voz |
+| Ativação por "Jarvis" | ✅ Testado por voz |
 | Emojis animados e tema escuro | ⚠️ Gravados; falta conferir na tela |
 | Modos de idioma (inglês e espanhol) | ⚠️ Configurados; não testados |
 | Câmera, clima e música | ⚠️ Não testados |
